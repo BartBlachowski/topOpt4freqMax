@@ -40,6 +40,12 @@ end
 mdl.free = setdiff((1:mdl.ndof)', sort([2*fixedNodes-1; 2*fixedNodes]));
 mdl.pas = prob.passive(:);
 mdl.act = setdiff((1:mdl.nEl)', mdl.pas);
+% optional nonstructural (design-independent) mass, prob.nsMass: ndof x 1 diagonal
+% in the dof numbering above; added to M(x) in assemble_KM (Reviewer 3, R3.11)
+mdl.Mns = [];
+if isfield(prob, 'nsMass') && ~isempty(prob.nsMass) && any(prob.nsMass)
+    mdl.Mns = spdiags(prob.nsMass(:), 0, mdl.ndof, mdl.ndof);
+end
 end
 
 function KE = elementStiffness(hx, hy, nu)

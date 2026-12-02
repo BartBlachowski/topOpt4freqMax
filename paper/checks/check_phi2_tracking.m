@@ -1,6 +1,6 @@
 function check_phi2_tracking()
 %CHECK_PHI2_TRACKING  Sections 2.4, 4.2 and 4.3: why the tracked phi_2^(0) mode has a low
-%   MAC in some designs of Tables 6 and 8.  About 2 min.
+%   MAC in some designs of Tables 5 and 6.  About 2 min.
 %
 %   For each design of the alpha sweep (clamped beam 400x50, building 80x240) it prints
 %   how phi_2^(0) is distributed over the structural modes of the final design: the four
@@ -9,9 +9,13 @@ function check_phi2_tracking()
 %   one, so a capture of at least 0.99 means that no mode above the 100th can be a better
 %   match than the one reported.
 %
-%   It also writes one picture per design, results/phi2_tracking/*.png: phi_2^(0) (blue)
-%   and the best-matching structural mode (red; also the second-best one when its MAC exceeds 0.3) drawn on the solid elements (x > 0.5) of
-%   the final design, both normalized to unit mass norm and with the same sign.
+%   It also writes one picture per design, results/phi2_tracking/*.png: phi_2^(0) (blue),
+%   the second reference mode of the design domain, drawn on the full design domain (all
+%   elements: at the start there is no topology yet), and the best-matching structural mode
+%   of the final design (red; also the second-best one, in a separate *_second_best.png,
+%   when its MAC exceeds 0.3) drawn on the elements with x > 0.5, both normalized to unit
+%   mass norm (M of the final design), with the same sign and one common scale factor.
+%   Each picture shows only the mode drawn in it.
 run(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'setup_paths.m'));
 out = results_dir('phi2_tracking');
 alphas = [1 0.75 0.5 0.25 0];
@@ -36,13 +40,13 @@ for prob = {problem_clamped_beam(), problem_building()}
         for r = 1:2
             if r == 2 && ms(2) < 0.3, break; end
             drawOverlay(p, mdl, X, Y, E, P.x, v, V(:, sel(ord(r))), Mf, f, ...
-                sqrt(info.lambdaRaw(sel(ord(r)))), ord(r), ms(r), r, a, ord(3-r), ms(3-r), out);
+                sqrt(info.lambdaRaw(sel(ord(r)))), ord(r), ms(r), r, a, P.omega0(2), out);
         end
     end
 end
 end
 
-function drawOverlay(p, mdl, X, Y, E, x, v, psi, Mf, f, om, kMode, macK, rank, a, kOther, macOther, out)
+function drawOverlay(p, mdl, X, Y, E, x, v, psi, Mf, f, om, kMode, macK, rank, a, om20, out)
 v = v/sqrt(v'*Mf*v);  psi = psi/sqrt(psi'*Mf*psi);
 if v'*Mf*psi < 0, psi = -psi; end
 U1 = zeros(mdl.ndof, 1);  U1(f) = v;  U2 = zeros(mdl.ndof, 1);  U2(f) = psi;
@@ -52,17 +56,16 @@ fig = figure('Visible', 'off', 'Color', 'w');
 if p.H > p.L, set(fig, 'Position', [0 0 700 1400]); else, set(fig, 'Position', [0 0 1800 520]); end
 ax = axes(fig);  hold(ax, 'on');
 h0 = patch(ax, 'Faces', E(solid, :), 'Vertices', [X Y], 'FaceColor', [0.85 0.85 0.85], 'EdgeColor', 'none');
-h1 = patch(ax, 'Faces', E(solid, :), 'Vertices', [X + sc*U1(1:2:end), Y + sc*U1(2:2:end)], ...
+h1 = patch(ax, 'Faces', E, 'Vertices', [X + sc*U1(1:2:end), Y + sc*U1(2:2:end)], ...
     'FaceColor', [0 0.35 0.9], 'FaceAlpha', 0.45, 'EdgeColor', 'none');
 h2 = patch(ax, 'Faces', E(solid, :), 'Vertices', [X + sc*U2(1:2:end), Y + sc*U2(2:2:end)], ...
     'FaceColor', [0.9 0.1 0.1], 'FaceAlpha', 0.45, 'EdgeColor', 'none');
 axis(ax, 'equal', 'off');
-names = {'best match', 'second-best match'};  other = {'second-best match', 'best match'};
-legend(ax, [h1 h2 h0], {'\phi_2^{(0)} (reference shape, solid domain)', ...
-    sprintf('%s: structural mode %d, \\omega = %.1f rad/s', names{rank}, kMode, om), ...
+legend(ax, [h1 h2 h0], {sprintf('\\phi_2^{(0)} (reference shape, design domain, \\omega_2^{(0)} = %.2f rad/s)', om20), ...
+    sprintf('structural mode %d of the final design, \\omega = %.1f rad/s', kMode, om), ...
     'undeformed design (x > 0.5)'}, 'Location', 'southoutside', 'Box', 'off');
-title(ax, sprintf('%s, \\alpha = %.2f:  MAC_M = %.3f   (%s: mode %d, MAC %.3f)', ...
-    strrep(p.name, '_', ' '), a, macK, other{rank}, kOther, macOther), 'FontWeight', 'normal');
+title(ax, sprintf('%s, \\alpha = %.2f:  MAC_M = %.3f', strrep(p.name, '_', ' '), a, macK), ...
+    'FontWeight', 'normal');
 suffix = {'', '_second_best'};
 exportgraphics(fig, fullfile(out, sprintf('%s_alpha_%.2f_phi2_overlay%s.png', p.name, a, suffix{rank})), 'Resolution', 150);
 close(fig);

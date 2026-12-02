@@ -25,7 +25,9 @@ function res = du_olhoff(prob, opts)
 %     - stop: the common stagnation_x criterion of our Section 2.5.
 %   Extension used only for the building of Section 4.4 (not in [DO07]): passive
 %   solid elements (x = 1, excluded from the sub-problem, counted in the volume) and
-%   a clamped base.
+%   a clamped base.  Optional nonstructural mass prob.nsMass (constant diagonal,
+%   common dof numbering; Reviewer 3, R3.11): M = M(x) + M_ns in the eigenanalysis, the
+%   eigenvalue sensitivities use dM/dx only.
 %
 %   This file is a compact, line-by-line port of the production path of the research
 %   code (analysis/Olhoff, tag applsci-revision-1); tests/test_du_olhoff_port.m checks
@@ -210,7 +212,19 @@ jL = reshape(edofMat(:,ltCol)',[],1);
 sw = iL < jL;  [iL(sw), jL(sw)] = deal(jL(sw), iL(sw));
 K0s = (K0+K0')/2;  M0s = (M0+M0')/2;
 mdl = struct('nele',nele,'ndof',ndof,'edofMat',edofMat,'K0',K0,'M0',M0,'free',free, ...
-             'iL',iL,'jL',jL,'K0L',K0s(ltMask),'M0L',M0s(ltMask));
+             'iL',iL,'jL',jL,'K0L',K0s(ltMask),'M0L',M0s(ltMask),'Mns',[]);
+% optional nonstructural mass prob.nsMass (diagonal, common dof numbering of fe_mesh,
+% nodes from the BOTTOM) -> native numbering (nodes from the TOP); free dofs only.
+if isfield(prob, 'nsMass') && ~isempty(prob.nsMass) && any(prob.nsMass)
+    mn = nsMassToNative(prob.nsMass, nelx, nely);
+    mdl.Mns = spdiags(mn(free), 0, numel(free), numel(free));
+end
+end
+
+function mn = nsMassToNative(mc, nelx, nely)
+% Diagonal nodal mass vector from the common (bottom-up) to the top88 (top-down) node order.
+mc = reshape(mc(:), 2, nely+1, nelx+1);
+mn = reshape(mc(:, end:-1:1, :), [], 1);
 end
 
 function [K0, M0] = elemMats(dx, dy, E, nu, rhom, t)
@@ -251,6 +265,7 @@ K = sparse(mdl.iL, mdl.jL, sK(:), mdl.ndof, mdl.ndof);
 M = sparse(mdl.iL, mdl.jL, sM(:), mdl.ndof, mdl.ndof);
 K = K + tril(K,-1)';  M = M + tril(M,-1)';
 K = K(mdl.free, mdl.free);  M = M(mdl.free, mdl.free);
+if ~isempty(mdl.Mns), M = M + mdl.Mns; end   % nonstructural mass: no design derivative
 end
 
 function [omega, Phi, lambda] = eigSolve(K, M, J)

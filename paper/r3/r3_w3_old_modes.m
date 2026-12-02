@@ -20,7 +20,7 @@ prob = problem_clamped_beam(400, 50);  mdl = fe_mesh(prob);  f = mdl.free;
 nely = prob.nely;  nelx = prob.nelx;
 % centroids of the elements (common numbering)
 [cy, cx] = ndgrid(((1:nely) - 0.5)*mdl.hy, ((1:nelx) - 0.5)*mdl.hx);  cx = cx(:);  cy = cy(:);
-% phi1 of the uniform design (x = V_f): same shapes as the solid domain
+% phi1 of the uniform design (x = V_f): same shapes as the design domain
 xu = prob.volfrac*ones(mdl.nEl,1);
 [Ku, Mu] = assemble_KM(mdl, xu, prob.E, 1e-6*prob.E, prob.rho, 1e-6*prob.rho);
 [Vu, Du] = eigs(Ku(f,f), Mu(f,f), 2, 'smallestabs');  [~, iu] = sort(diag(Du));  phiU = zeros(mdl.ndof,1);  phiU(f) = Vu(:, iu(1));

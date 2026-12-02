@@ -29,6 +29,10 @@ function res = yuksel_freq(prob, opts)
 %     Emin, rhoMin (default prob.Emin, prob.rhoMin), filterRadius (physical, overrides
 %     rminElements; matched settings of Table 4).
 %
+%   Optional (Reviewer 3, R3.11): prob.passive (solid elements, common numbering) and
+%   prob.nsMass (constant diagonal nonstructural mass, common dof numbering); the
+%   Stage-2 load is then f = (M(x) + M_ns) u_hat.
+%
 %   res: x (common numbering, see fe_mesh), iterations [n1 n2], stop, time
 %   (.stage1, .stage2, .total).
 
@@ -79,7 +83,16 @@ fixed = unique(double([2*leftMid-1, 2*leftMid, 2*rightMid-1, 2*rightMid]));
 lcDof = 2*nodeNrs(midRow, round((nelx+1)/2));
 F_point = sparse(double(lcDof), 1, -1, nDof, 1);
 free = setdiff(1:nDof, fixed);
-act = (1:nEl)';
+pasNat = [];                                   % optional passive solid (R3.11 example)
+if isfield(prob, 'passive') && ~isempty(prob.passive)
+    m = false(nEl,1);  m(prob.passive) = true;  m = flipud(reshape(m, nely, nelx));  pasNat = find(m(:));
+end
+act = setdiff((1:nEl)', pasNat);
+Mns = [];                                      % optional nonstructural mass, f = (M(x)+M_ns) u
+if isfield(prob, 'nsMass') && ~isempty(prob.nsMass) && any(prob.nsMass)
+    mc = reshape(prob.nsMass(:), 2, nely+1, nelx+1);  mn = reshape(mc(:, end:-1:1, :), [], 1);
+    Mns = spdiags(mn, 0, nDof, nDof);
+end
 
 % sensitivity filter with symmetric boundary (imfilter)
 [dy, dx] = meshgrid(-ceil(rmin)+1:ceil(rmin)-1, -ceil(rmin)+1:ceil(rmin)-1);
@@ -87,12 +100,15 @@ h  = max(0, rmin - sqrt(dx.^2 + dy.^2));
 Hs = imfilter(ones(nely, nelx), h, 'symmetric');
 dV = ones(nEl,1)/nEl/volfrac;
 x  = volfrac*ones(nEl,1);
+if ~isempty(pasNat)
+    x(pasNat) = 1;  x(act) = min(1, max(0, (volfrac*nEl - numel(pasNat))/numel(act)));
+end
 dsK = zeros(nEl,1);
 
 C = struct('nelx', nelx, 'nely', nely, 'nEl', nEl, 'nDof', nDof, 'cMat', cMat, 'Iar', Iar, ...
     'Ke', Ke, 'Ke0', Ke0, 'Me0', Me0, 'E0', E0, 'Emin', Emin, 'rho0', rho0, 'rhoMin', rhoMin, ...
     'dMass', dMass, 'xMassCut', xMassCut, 'penal', penal, 'x0lin', x0lin, 'h', h, 'Hs', Hs, ...
-    'dV', dV, 'move', move, 'free', free, 'fixed', fixed, 'act', act, 'tol', tol, 'W', W, 'maxit', maxit);
+    'dV', dV, 'move', move, 'free', free, 'fixed', fixed, 'act', act, 'tol', tol, 'W', W, 'maxit', maxit, 'Mns', Mns);
 
 % ---- Stage 1: point-load compliance -------------------------------------------------
 t1 = tic;
@@ -130,6 +146,7 @@ while loop < C.maxit
         sM = reshape(C.Me0(ltMask)*rhoe', nnz(ltMask)*C.nEl, 1);
         M = sparse(double(C.Iar(:,1)), double(C.Iar(:,2)), sM, C.nDof, C.nDof);
         M = M + M' - spdiags(diag(M), 0, C.nDof, C.nDof);
+        if ~isempty(C.Mns), M = M + C.Mns; end
         uhat = U;
         nrm = norm(uhat(C.free));  if nrm == 0, nrm = 1; end
         F = M*(uhat/nrm);              % inertial load from the normalized previous displacement
