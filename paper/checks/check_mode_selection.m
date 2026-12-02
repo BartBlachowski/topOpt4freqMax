@@ -1,5 +1,5 @@
 function T = check_mode_selection(quick)
-%CHECK_MODE_SELECTION  Sections 4.1-4.2: sensitivity of the structural-mode selection.
+%CHECK_MODE_SELECTION  Appendix A: sensitivity of the structural-mode selection.
 %   For the final designs of the proposed method (three examples, alpha = 1) and of
 %   Du-Olhoff (simply supported beam): omega_1, omega_2 for the 36 combinations of the
 %   thresholds (density 0.05/0.1/0.2/0.3, energy share 0.3/0.5/0.7, participation

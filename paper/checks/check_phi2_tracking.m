@@ -1,10 +1,10 @@
 function check_phi2_tracking()
 %CHECK_PHI2_TRACKING  Sections 2.4, 4.2 and 4.3: why the tracked phi_2^(0) mode has a low
-%   MAC in some designs of Tables 5 and 6.  About 2 min.
+%   MAC in some designs of Tables 6 and 7.  About 2 min.
 %
 %   For each design of the alpha sweep (clamped beam 400x50, building 80x240) it prints
 %   how phi_2^(0) is distributed over the structural modes of the final design: the four
-%   largest mass-weighted MAC values (Eq. (9)) and the share of the mass norm of phi_2^(0)
+%   largest mass-weighted MAC values (Eq. (11)) and the share of the mass norm of phi_2^(0)
 %   captured by the 100 lowest modes.  The MAC values of one shape with all modes sum to
 %   one, so a capture of at least 0.99 means that no mode above the 100th can be a better
 %   match than the one reported.

@@ -23,15 +23,14 @@ function res = du_olhoff(prob, opts)
 %     - sensitivity filter of Sigmund (1997) on every f_sk, physical radius R;
 %     - per-element adaptive move limit 0.002 <= delta_e <= 0.1 (x1.2 / x0.7);
 %     - stop: the common stagnation_x criterion of our Section 2.5.
-%   Extension used only for the building of Section 4.4 (not in [DO07]): passive
+%   Extension used only for the building of Section 4.5 (not in [DO07]): passive
 %   solid elements (x = 1, excluded from the sub-problem, counted in the volume) and
 %   a clamped base.  Optional nonstructural mass prob.nsMass (constant diagonal,
-%   common dof numbering; Reviewer 3, R3.11): M = M(x) + M_ns in the eigenanalysis, the
+%   common dof numbering; Section 4.7): M = M(x) + M_ns in the eigenanalysis, the
 %   eigenvalue sensitivities use dM/dx only.
 %
 %   This file is a compact, line-by-line port of the production path of the research
-%   code (analysis/Olhoff, tag applsci-revision-1); tests/test_du_olhoff_port.m checks
-%   that both give the same designs.
+%   code (analysis/Olhoff on the branch revision-applsci of the same repository).
 %
 %   opts (all optional)
 %     filterRadius  physical filter radius R [m]          (default 0.06)
@@ -41,6 +40,9 @@ function res = du_olhoff(prob, opts)
 %     stopRule      'stagnation_x' (default; all comparisons of the paper) | 'native':
 %                   ||drho||_2 < 0.05 sqrt(Ne/3200), the design-increment test of
 %                   [DO07] Sec. 3.5.1 with a mesh-scaled tolerance (Section 3.1 check)
+%     x0            start design in the common numbering (default: the uniform start
+%                   described above); used to continue a run with a tighter stopTol
+%                   (Section 4.6).  The adaptive move limit restarts at 0.1.
 %     verbose       print one line per outer iteration    (default false)
 %
 %   res fields
@@ -81,6 +83,8 @@ if ~isempty(pas)                                         % building: frame solid
 else
     volfracAct = volfrac;
 end
+x0 = getopt(opts, 'x0', []);
+if ~isempty(x0), rho = toCommon(x0(:), prob.nelx, prob.nely); end   % common <-> native: flipud is its own inverse
 flt = prepFilter(prob.nelx, prob.nely, R/(prob.H/prob.nely));
 
 hist = struct('omega', [], 'nInner', [], 'move', [], 'vol', []);

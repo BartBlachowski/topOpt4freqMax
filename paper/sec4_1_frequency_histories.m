@@ -1,10 +1,11 @@
-function fig9_frequency_histories()
-%FIG9_FREQUENCY_HISTORIES  Section 4.1, Figure 9: three lowest eigenfrequencies over the
+function sec4_1_frequency_histories()
+%SEC4_1_FREQUENCY_HISTORIES  Section 4.1, Figure 9: three lowest eigenfrequencies over the
 %   iterations at 240x30 for Du-Olhoff (its own material model, as used by its bound
 %   formulation) and for the proposed method (every iterate analysed afterwards with the
-%   common evaluator, structural modes only).  About 3 min.  Output: results/fig9/.
+%   common evaluator, structural modes only).  About 3 min.
+%   Output: results/sec4_1_frequency_histories/fig9_frequency_histories.png.
 run(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'setup_paths.m'));
-out = results_dir('fig9');
+out = results_dir('sec4_1_frequency_histories');
 prob = problem_ss_beam(240, 30);
 D = du_olhoff(prob);
 P = proposed_freq(prob, struct('keepDesigns', true));

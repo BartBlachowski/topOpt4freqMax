@@ -1,6 +1,6 @@
 function check_sign_invariance()
 %CHECK_SIGN_INVARIANCE  Section 4.2: the weighted sum of two load-case compliances,
-%   Eq. (14), does not depend on the signs of the reference eigenvectors.  alpha = 0.5,
+%   Eq. (15), does not depend on the signs of the reference eigenvectors.  alpha = 0.5,
 %   clamped beam and building; each eigenvector reversed in turn.  About 1 min.
 run(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'setup_paths.m'));
 for prob = {problem_clamped_beam(), problem_building()}

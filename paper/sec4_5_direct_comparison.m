@@ -1,18 +1,18 @@
-function T = table9_fig12_13_direct_comparison(quick)
-%TABLE9_FIG12_13_DIRECT_COMPARISON  Section 4.4: proposed method vs direct eigenfrequency
-%   optimization (Du-Olhoff), Table 9 and Figures 12-13.
+function T = sec4_5_direct_comparison(quick)
+%SEC4_5_DIRECT_COMPARISON  Section 4.5: proposed method versus direct eigenfrequency
+%   optimization (Du-Olhoff), Table 9 and Figures 13-14.
 %
-%   T = table9_fig12_13_direct_comparison()       full run, about 45 min (single thread)
-%   T = table9_fig12_13_direct_comparison(true)   quick check on coarse meshes, ~2 min
+%   T = sec4_5_direct_comparison()        full run, about 45 min (single thread)
+%   T = sec4_5_direct_comparison(true)    quick check on coarse meshes, ~2 min
 %
 %   Cases: simply supported beam 400x50 at V_f = 0.3/0.5/0.7, clamped beam 160x20 and
 %   400x50 (alpha = 1), building 80x240 (alpha = 1; Du-Olhoff with passive frame,
 %   filter radius three elements).  Frequencies: lowest two STRUCTURAL modes under the
-%   common evaluator (structural_modes).  Output: results/table9/table9.csv and the
-%   design images of Figures 12 (clamped beam) and 13 (building).
+%   common evaluator (structural_modes).  Output: results/sec4_5_direct_comparison/
+%   table9.csv and the designs of Figures 13 (building) and 14 (clamped beam).
 if nargin < 1, quick = false; end
 run(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'setup_paths.m'));
-out = results_dir('table9');
+out = results_dir('sec4_5_direct_comparison');
 if quick
     cases = {problem_ss_beam(160, 20, 0.5), problem_clamped_beam(80, 10), problem_building(40, 120)};
 else

@@ -1,6 +1,6 @@
 function T = check_full_derivative_fd()
-%CHECK_FULL_DERIVATIVE_FD  Section 3.2: finite-difference check of the full derivative
-%   of the compliance, Eq. (13), dc/dx = g + g^F, about 1 min.
+%CHECK_FULL_DERIVATIVE_FD  Section 4.4 and Appendix B: finite-difference check of the
+%   complete derivative of the compliance, Eq. (16), dc/dx = g + g^F, about 1 min.
 %   Clamped beam 160x20 and building 40x120; initial, converged and random designs;
 %   alpha = 1 and 0.5; central directional differences along a random direction with
 %   steps 1e-3 ... 1e-7.  Also reports ||g^F|| / ||g|| on the converged designs.

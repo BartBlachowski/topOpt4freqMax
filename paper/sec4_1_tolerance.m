@@ -1,9 +1,9 @@
-function T = sec4_1_tolerance_check()
-%SEC4_1_TOLERANCE_CHECK  Section 4.1: the 400x50 benchmark with stagnation_x tolerances
-%   1e-2 (as in Table 2) and 1e-3, with the cost breakdown of each method.
-%   About 20 min (Du-Olhoff).  Output: results/tolerance/tolerance.csv.
+function T = sec4_1_tolerance()
+%SEC4_1_TOLERANCE  Section 4.1, Table 5: the 400x50 benchmark with the stagnation_x
+%   tolerances 1e-2 (as in Table 2) and 1e-3, with the cost breakdown of each method.
+%   About 20 min (Du-Olhoff).  Output: results/sec4_1_tolerance/table5.csv.
 run(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'setup_paths.m'));
-out = results_dir('tolerance');
+out = results_dir('sec4_1_tolerance');
 maxNumCompThreads(1);
 prob = problem_ss_beam(400, 50);
 rows = {};
@@ -21,5 +21,5 @@ for tol = [1e-2 1e-3]
 end
 T = cell2table(rows, 'VariableNames', {'tol', 'prop_iter', 'prop_s', 'yu_iter', 'yu_s', 'do_outer', 'do_inner', ...
     'do_s', 'do_eig_s', 'do_mma_s', 'prop_omega1', 'yu_omega1', 'do_omega1'});
-writetable(T, fullfile(out, 'tolerance.csv'));
+writetable(T, fullfile(out, 'table5.csv'));
 end

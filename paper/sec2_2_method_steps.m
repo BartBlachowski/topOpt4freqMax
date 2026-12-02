@@ -1,10 +1,10 @@
-function fig1_4_method_steps()
-%FIG1_4_METHOD_STEPS  Section 2.2, Figures 1-4: the steps of the proposed method on the
+function sec2_2_method_steps()
+%SEC2_2_METHOD_STEPS  Section 2.2, Figures 1-4: the steps of the proposed method on the
 %   simply supported beam (400x50): (1) first mode shape of the solid design domain,
 %   (2) its inertial forces f = omega^2 M phi on the domain, (3) the inertial forces on
-%   the final topology, (4) the final topology.  Under 1 min.  Output: results/fig1_4/.
+%   the final topology, (4) the final topology.  Under 1 min.  Output: results/sec2_2_method_steps/.
 run(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'setup_paths.m'));
-out = results_dir('fig1_4');
+out = results_dir('sec2_2_method_steps');
 prob = problem_ss_beam();
 P = proposed_freq(prob);
 mdl = P.mdl;  phi = P.phi0(:,1);  s = P.omega0(1)^2;

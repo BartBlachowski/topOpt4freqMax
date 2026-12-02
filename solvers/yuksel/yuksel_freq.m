@@ -20,8 +20,8 @@ function res = yuksel_freq(prob, opts)
 %   proportional to x^6 below it, as in the authors' code.
 %
 %   This file is a compact port of the production path of the research code
-%   (analysis/Yuksel/Matlab/top99neo_inertial_freq.m, tag applsci-revision-1); see
-%   tests/test_ports_against_research_code.m.
+%   (analysis/Yuksel/Matlab/top99neo_inertial_freq.m on the branch revision-applsci of
+%   the same repository).
 %
 %   opts (all optional): rminElements (2.5), move (0.1), stopTol (1e-2),
 %     stopWindow (10), maxIter per stage (5000), stiffness ('simp' | 'pedersen'),
@@ -29,7 +29,7 @@ function res = yuksel_freq(prob, opts)
 %     Emin, rhoMin (default prob.Emin, prob.rhoMin), filterRadius (physical, overrides
 %     rminElements; matched settings of Table 4).
 %
-%   Optional (Reviewer 3, R3.11): prob.passive (solid elements, common numbering) and
+%   Optional (Section 4.7): prob.passive (solid elements, common numbering) and
 %   prob.nsMass (constant diagonal nonstructural mass, common dof numbering); the
 %   Stage-2 load is then f = (M(x) + M_ns) u_hat.
 %
@@ -83,7 +83,7 @@ fixed = unique(double([2*leftMid-1, 2*leftMid, 2*rightMid-1, 2*rightMid]));
 lcDof = 2*nodeNrs(midRow, round((nelx+1)/2));
 F_point = sparse(double(lcDof), 1, -1, nDof, 1);
 free = setdiff(1:nDof, fixed);
-pasNat = [];                                   % optional passive solid (R3.11 example)
+pasNat = [];                                   % optional passive solid (Section 4.7)
 if isfield(prob, 'passive') && ~isempty(prob.passive)
     m = false(nEl,1);  m(prob.passive) = true;  m = flipud(reshape(m, nely, nelx));  pasNat = find(m(:));
 end

@@ -1,5 +1,5 @@
 function [met, r] = stagnation_x(d, g, k, W, relTol, grayTol)
-%STAGNATION_X  Common stopping criterion of the paper (Section 2.5, Eq. (12)).
+%STAGNATION_X  Common stopping criterion of the paper (Section 2.5, Eq. (14)).
 %   d(j): relative change ||x_j - x_{j-1}|| / ||x_{j-1}|| of the analysed design,
 %   g(j): non-discreteness 4 mean(x_j (1 - x_j)).  Met at iteration k when over the
 %   last W changes max d < relTol and the range of g over the last W+1 designs is

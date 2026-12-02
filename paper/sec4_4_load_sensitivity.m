@@ -1,18 +1,18 @@
-function T = table1_gradient_ablation(quick)
-%TABLE1_GRADIENT_ABLATION  Section 3.2, Table 1: effect of the omitted load sensitivity,
+function T = sec4_4_load_sensitivity(quick)
+%SEC4_4_LOAD_SENSITIVITY  Section 4.4, Table 8: effect of the omitted load sensitivity,
 %   of the optimizer and of the volume constraint (alpha = 1).
 %
-%   T = table1_gradient_ablation()       nominal meshes, about 5 min
-%   T = table1_gradient_ablation(true)   coarse meshes, < 1 min
+%   T = sec4_4_load_sensitivity()        nominal meshes, about 5 min
+%   T = sec4_4_load_sensitivity(true)    coarse meshes, < 1 min
 %
 %   Five variants per example: frozen-load sensitivity g_e with OC (the proposed
 %   method), g_e with MMA and the volume as inequality / equality, and the full
-%   derivative g_e + g_e^F (Eq. (13)) with MMA and inequality / equality.  The equality
+%   derivative g_e + g_e^F (Eq. (16)) with MMA and inequality / equality.  The equality
 %   is enforced by an exact projection after each MMA step (uniform shift, bisection).
-%   Output: results/table1/table1.csv and the designs.
+%   Output: results/sec4_4_load_sensitivity/table8.csv and the designs.
 if nargin < 1, quick = false; end
 run(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'setup_paths.m'));
-out = results_dir('table1');
+out = results_dir('sec4_4_load_sensitivity');
 if quick, probs = {problem_ss_beam(160, 20), problem_clamped_beam(160, 20), problem_building(40, 120)};
 else,     probs = {problem_ss_beam(), problem_clamped_beam(), problem_building()}; end
 variants = {'frozen', 'OC', 'equality';  'frozen', 'MMA', 'inequality';  'frozen', 'MMA', 'equality'; ...
@@ -36,5 +36,5 @@ for ip = 1:numel(probs)
 end
 T = cell2table(rows, 'VariableNames', {'case', 'sensitivity', 'optimizer', 'volume', 'iterations', ...
     'volume_fraction', 'compliance', 'omega1', 'omega2'});
-writetable(T, fullfile(out, 'table1.csv'));
+writetable(T, fullfile(out, 'table8.csv'));
 end

@@ -8,11 +8,11 @@ function res = proposed_freq(prob, opts)
 %            eigenpairs (omega_j^(0), phi_j^(0)), M_0-normalized and then frozen.
 %   Step II: static compliance minimization under the design-dependent inertial loads
 %                f_l(x) = (omega_j(l)^(0))^2 M(x) phi_j(l)^(0),   K(x) u_l = f_l(x),
-%                c(x)   = sum_l w_l u_l' K(x) u_l                 (Eqs. (5) and (14)),
+%                c(x)   = sum_l w_l u_l' K(x) u_l                 (Eqs. (5) and (15)),
 %            SIMP stiffness, linear mass, sensitivity filter of radius 2 elements,
 %            OC update with move limit 0.2, volume sum(x)/N = V_f, stagnation_x stop.
 %            The sensitivity is the frozen-load term g_e = -w_l E'(x_e) u_e' k_e u_e;
-%            the load term of Eq. (13) is omitted on purpose (Section 3.2).
+%            the load term of Eq. (16) is omitted on purpose (Sections 3.2 and 4.4).
 %
 %   opts (all optional)
 %     alpha        weight of mode 1; the objective is alpha c_1 + (1-alpha) c_2
@@ -20,8 +20,8 @@ function res = proposed_freq(prob, opts)
 %     reference    struct with fields omega0 (1 or 2 values) and phi0 (ndof x 1|2)
 %                  replacing the solid-domain eigenpairs (reference-mode study)
 %     sensitivity  'frozen' (the method, default) | 'full' (adds the load term,
-%                  Table 1 ablation)
-%     optimizer    'OC' (default) | 'MMA' (Table 1 ablation)
+%                  Table 8)
+%     optimizer    'OC' (default) | 'MMA' (Table 8)
 %     volume       'equality' (default) | 'inequality'  (MMA only)
 %     move, rminElements, stopTol, stopWindow, maxIter (0.2, 2, 1e-2, 10, 2000)
 %     filterRadius physical filter radius (overrides rminElements)
@@ -100,7 +100,7 @@ for it = 1:maxIt
     dc(pas) = 0;
     if strcmp(optim, 'OC')
         [x, lOC] = oc(x, dc, dv, lOC, move);
-    else                                                                % MMA (Table 1 only)
+    else                                                                % MMA (Table 8 only)
         if isnan(c0), c0 = c; end
         vS = prob.volfrac*mdl.nEl;  fval = sum(x)/vS - 1;  dfv = dv(act)'/vS;
         [xa, ~, ~, ~, ~, ~, ~, ~, ~, low, upp] = mmasub(1, nA, it, x(act), zeros(nA,1), ones(nA,1), ...
